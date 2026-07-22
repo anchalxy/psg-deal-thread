@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSG Deal Thread</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body { font-family: 'Roboto', Arial, sans-serif; }
+  a { color: #1a73e8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-thumb { background: #dadce0; border-radius: 8px; border: 3px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: #bdc1c6; background-clip: content-box; }
+
+  #app { height: 100vh; display: flex; flex-direction: column; background: #ffffff; color: #202124; }
+
+  /* tab bar */
+  .tabbar { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 30px; padding: 15px 32px 0; border-bottom: 1px solid #e6e6e6; background: #ffffff; font-family: 'Inter', sans-serif; }
+  .tab { padding: 0 2px 11px; cursor: pointer; font-size: 15px; letter-spacing: 0.2px; color: #9b978c; border-bottom: 2px solid transparent; }
+  .tab.active { color: #1a1a1a; border-bottom-color: #1a1a1a; }
+
+  .screen { flex: 1; min-height: 0; overflow: auto; background: #ffffff; display: flex; align-items: center; justify-content: center; padding: 34px; }
+
+  /* macOS window chrome */
+  .win { width: 1200px; max-width: 100%; height: 770px; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.28), 0 0 0 1px rgba(0,0,0,0.09); display: flex; flex-direction: column; background: #fff; }
+  .win-bar { height: 44px; flex: 0 0 44px; display: flex; align-items: center; gap: 8px; padding: 0 15px; background: #eeeef0; border-bottom: 1px solid #e0e0e2; position: relative; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .win-title { position: absolute; left: 0; right: 0; text-align: center; font-family: 'Inter', sans-serif; font-size: 13px; color: #86868b; pointer-events: none; }
+
+  .hover-grey:hover { background: #f1f3f4; }
+  .hover-sidebar:hover { background: #f1f3f4; }
+  .hover-row:hover { background: #f8fafd; }
+  .hover-btn:hover { background: #f8fafd; }
+
+  .circle-btn { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+  /* iPhone frame */
+  .ios { width: 402px; height: 860px; border-radius: 48px; overflow: hidden; position: relative; background: #F2F2F7; box-shadow: 0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12); font-family: -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .ios-island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 126px; height: 37px; border-radius: 24px; background: #000; z-index: 50; }
+  .ios-status { position: absolute; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 21px 30px 19px; }
+  .ios-status .time { font-family: -apple-system, "SF Pro", system-ui; font-weight: 590; font-size: 17px; color: #000; }
+  .ios-status .glyphs { display: flex; align-items: center; gap: 7px; }
+  .ios-home { position: absolute; bottom: 0; left: 0; right: 0; z-index: 60; height: 34px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 8px; pointer-events: none; }
+  .ios-home > div { width: 139px; height: 5px; border-radius: 100px; background: rgba(0,0,0,0.25); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   PSG Deal Thread — standalone implementation
+   (reimplemented from the Claude Design .dc.html component)
+   ============================================================ */
+
+const THORIN_LOGO = "data:image/png;base64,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";
+
+/* ---------------- SVG helper ---------------- */
+function icon(d, w, h, opts) {
+  opts = opts || {};
+  const fill = opts.fill || '#5f6368';
+  w = w || 20; h = h || w;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="${fill}"><path d="${d}"></path></svg>`;
+}
+
+/* ---------------- Shared data ---------------- */
+const FOLDERS = [
+  { name: 'Inbox',   count: '12', color: '#c5221f', bg: '#fce8e6', weight: '700', d: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z' },
+  { name: 'Starred', count: '',   color: '#5f6368', bg: 'transparent', weight: '400', d: 'M12 17.27l6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z' },
+  { name: 'Snoozed', count: '',   color: '#5f6368', bg: 'transparent', weight: '400', d: 'M12 2a10 10 0 100 20 10 10 0 000-20zm4 11h-5V7h1.5v4.5H16z' },
+  { name: 'Sent',    count: '',   color: '#5f6368', bg: 'transparent', weight: '400', d: 'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z' },
+  { name: 'Drafts',  count: '3',  color: '#5f6368', bg: 'transparent', weight: '400', d: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z' },
+  { name: 'More',    count: '',   color: '#5f6368', bg: 'transparent', weight: '400', d: 'M7 10l5 5 5-5z' }
+];
+
+function folderRow(f) {
+  return `
+    <div class="hover-sidebar" style="display:flex; align-items:center; gap:18px; height:32px; padding:0 12px 0 24px; border-radius:0 16px 16px 0; cursor:pointer; font-size:14px; color:${f.color}; background:${f.bg}; font-weight:${f.weight};">
+      <span style="width:20px; height:20px; flex:0 0 20px; display:flex; align-items:center; justify-content:center;">${icon(f.d, 20)}</span>
+      <span style="flex:1;">${f.name}</span>
+      ${f.count ? `<span style="font-size:13px; font-weight:700;">${f.count}</span>` : ''}
+    </div>`;
+}
+
+function windowChrome(title, inner) {
+  return `
+    <div class="win">
+      <div class="win-bar">
+        <div class="dot" style="background:#ff5f57;"></div>
+        <div class="dot" style="background:#febc2e;"></div>
+        <div class="dot" style="background:#28c840;"></div>
+        <div class="win-title">${title}</div>
+      </div>
+      <div style="flex:1; min-height:0; display:flex; flex-direction:column;">${inner}</div>
+    </div>`;
+}
+
+/* ---------------- Email thread data ---------------- */
+const MESSAGES = [
+  {
+    name: 'Peter Wilde', email: 'pwilde@psgequity.com', initial: 'P', color: '#d93025',
+    time: 'Jul 20', to: 'Amanda Chen, Thorin',
+    snippet: 'Team — kicking off Cadence Health ahead of Thursday’s IC. Value-based care…',
+    body: [
+      'Team — kicking off Cadence Health ahead of Thursday’s IC.',
+      'Value-based care enablement for specialty practices. ~$42M ARR, +55% YoY, 128% net retention. Founder/CEO Dr. Elena Marsh (ex-Optum). $75M round, we’d lead at a $520M pre.',
+      'Diligence’s clean — want your read before we firm up terms.',
+      'Peter'
+    ]
+  },
+  {
+    name: 'Amanda Chen', email: 'achen@psgequity.com', initial: 'A', color: '#1a73e8',
+    time: 'Jul 21, 9:14 AM', to: 'me, Thorin',
+    snippet: 'Numbers look strong — retention especially. My hesitation is founder concentration…',
+    body: [
+      'Numbers look strong — retention especially.',
+      'My hesitation is founder concentration: thin org below Elena, two VPs out in nine months. How much of the growth is her versus the product?',
+      'Any read on her as an operator before Thursday?',
+      'Amanda'
+    ]
+  },
+  {
+    name: 'Thorin', email: 'thorin@psgequity.com', initial: 'T', color: '#202124', logo: true,
+    time: 'Jul 21, 11:02 AM', to: 'me, Amanda Chen',
+    snippet: 'Flagging something from the firm’s own history — PSG diligenced Halcyon back in 2016, before any of us…',
+    body: [
+      'Flagging some additional context:',
+      'PSG ran diligence on Halcyon Health in 2016 and ultimately passed on the Series B. Elena Marsh was running clinical ops there at the time — and across the old IC memo¹ and the partner notes² from that process, she comes up repeatedly as the single strongest operator the deal team met, even as we passed on the company itself. That directly addresses Amanda’s concentration concern: her operating track record is one this firm has already underwritten once.',
+      'The same 2016 memo¹ also speaks to the VP question. Both departures were legacy Halcyon hires Elena inherited and had already started restructuring around — consistent with the pattern we’re seeing now, not new risk.',
+      'None of this sits in the current data room; it lives in our 2016 files, from a team that has since largely rotated off. Worth pulling the full memo before Thursday.',
+      '— Thorin'
+    ],
+    citations: [
+      { n: '1', t: 'PSG 2016 — Halcyon Health IC memo (Series B; declined). Archived deal files.' },
+      { n: '2', t: 'PSG 2016 — Halcyon Health partner diligence notes (E. Marsh interviews).' }
+    ]
+  }
+];
+
+function avatar(m, size) {
+  const bg = m.logo ? '#111111' : m.color;
+  const inner = m.logo
+    ? `<img src="${THORIN_LOGO}" alt="Thorin" style="width:100%; height:100%; object-fit:cover;">`
+    : m.initial;
+  const fs = size >= 40 ? '18px' : '16px';
+  return `<div style="width:${size}px; height:${size}px; flex:0 0 ${size}px; border-radius:50%; background:${bg}; color:#fff; display:flex; align-items:center; justify-content:center; font-size:${fs}; font-weight:500; box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08); overflow:hidden;">${inner}</div>`;
+}
+
+function collapsedMsg(m, i) {
+  return `
+    <div class="hover-row" style="display:flex; align-items:center; gap:16px; padding:14px 4px; cursor:pointer;" data-toggle="${i}">
+      ${avatar(m, 36)}
+      <div style="font-size:14px; font-weight:700; color:#202124; flex:0 0 auto;">${m.name}</div>
+      <div style="font-size:14px; color:#5f6368; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.snippet}</div>
+      <div style="font-size:12px; color:#5f6368; flex:0 0 auto; min-width:88px; text-align:right;">${m.time}</div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dadce0" stroke-width="1.6" style="flex:0 0 auto;"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03z"></path></svg>
+    </div>`;
+}
+
+function expandedMsg(m, i) {
+  const bodyHtml = m.body.map(p =>
+    `<p style="font-size:14px; line-height:1.6; color:#202124; margin:0 0 14px; text-wrap:pretty;">${p}</p>`
+  ).join('');
+  const citationsHtml = m.citations ? `
+    <div style="margin-top:6px; padding-top:14px; border-top:1px solid #f1f3f4;">
+      <div style="font-size:11px; font-weight:600; letter-spacing:0.4px; text-transform:uppercase; color:#9aa0a6; margin-bottom:8px;">Referenced by Thorin</div>
+      ${m.citations.map(c => `
+        <div style="display:flex; gap:8px; font-size:12px; color:#5f6368; line-height:1.5; margin-bottom:5px;">
+          <span style="font-weight:600; color:#3c4043; flex:0 0 auto;">${c.n}.</span>
+          <span>${c.t}</span>
+        </div>`).join('')}
+    </div>` : '';
+  return `
+    <div style="padding:20px 4px 24px;">
+      <div style="display:flex; align-items:flex-start; gap:16px;">
+        ${avatar(m, 40)}
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; align-items:baseline; gap:8px;">
+            <span style="font-size:14px; font-weight:700; color:#202124;">${m.name}</span>
+            <span style="font-size:13px; color:#5f6368;">&lt;${m.email}&gt;</span>
+            <div style="flex:1;"></div>
+            <span style="font-size:12px; color:#5f6368; white-space:nowrap;">${m.time}</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="1.6" style="cursor:pointer;"><path d="M12 17.27l-5.18 3.12 1.4-5.9L3.6 9.7l6-.5L12 3.6l2.4 5.6 6 .5-4.62 4.79 1.4 5.9z"></path></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#5f6368" style="cursor:pointer;"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"></path></svg>
+          </div>
+          <div style="display:inline-flex; align-items:center; gap:4px; font-size:12px; color:#5f6368; margin-top:2px; cursor:pointer;" data-toggle="${i}">to ${m.to}<svg width="16" height="16" viewBox="0 0 24 24" fill="#5f6368"><path d="M7 10l5 5 5-5z"></path></svg></div>
+          <div style="margin-top:16px;">${bodyHtml}</div>
+          ${citationsHtml}
+        </div>
+      </div>
+    </div>`;
+}
+
+function emailScreen(state) {
+  const toolIcons = [
+    'M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z',
+    'M15 4V3H9v1H4v2h1v13c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V6h1V4h-5zM8 9h2v8H8V9zm6 0h2v8h-2V9z',
+    'M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z',
+    'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z'
+  ].map(d => `<div class="circle-btn hover-grey">${icon(d, 20)}</div>`).join('');
+
+  const messagesHtml = MESSAGES.map((m, i) => `
+    <div style="border-bottom:1px solid #f1f3f4;">
+      ${state.open[i] ? expandedMsg(m, i) : collapsedMsg(m, i)}
+    </div>`).join('');
+
+  const inner = `
+    <!-- top bar -->
+    <div style="height:64px; flex:0 0 64px; display:flex; align-items:center; padding:0 16px; gap:16px; border-bottom:1px solid #f1f3f4;">
+      <div style="display:flex; align-items:center; gap:12px; width:240px; flex:0 0 auto;">
+        <div class="circle-btn hover-grey" style="width:48px; height:48px;">${icon('M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z', 24)}</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg width="34" height="26" viewBox="0 0 52 40" style="display:block;">
+            <rect x="1" y="1" width="50" height="38" rx="6" fill="#fff" stroke="#e8eaed" stroke-width="2"></rect>
+            <path d="M4 6 L26 24 L48 6" fill="none" stroke="#d93025" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span style="font-size:22px; color:#5f6368; letter-spacing:-0.5px;">Mail</span>
+        </div>
+      </div>
+      <div style="flex:1; max-width:720px;">
+        <div style="display:flex; align-items:center; gap:12px; background:#eaf1fb; border-radius:8px; height:48px; padding:0 16px;">
+          ${icon('M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1114 9.5 4.5 4.5 0 019.5 14z', 20)}
+          <span style="color:#5f6368; font-size:15px;">Search mail</span>
+        </div>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="circle-btn hover-grey">${icon('M11 18h2v-2h-2v2zm1-16A10 10 0 002 12a10 10 0 1010-10zm0 18a8 8 0 118-8 8 8 0 01-8 8zm0-14a4 4 0 00-4 4h2a2 2 0 114 0c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 00-4-4z', 22)}</div>
+        <div class="circle-btn hover-grey">${icon('M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z', 22)}</div>
+        <div style="width:34px; height:34px; border-radius:50%; background:#673ab7; color:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:500; margin-left:6px; cursor:pointer;">P</div>
+      </div>
+    </div>
+
+    <!-- body -->
+    <div style="flex:1; display:flex; min-height:0;">
+      <!-- sidebar -->
+      <div style="width:256px; flex:0 0 256px; padding:8px; display:flex; flex-direction:column; gap:4px;">
+        <button style="display:flex; align-items:center; gap:14px; background:#c2e7ff; border:none; border-radius:16px; height:56px; padding:0 24px 0 18px; margin:0 8px 12px 0; cursor:pointer; font-family:inherit; font-size:15px; color:#001d35; font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,0.08); width:fit-content;">
+          ${icon('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z', 24, 24, { fill: '#001d35' })}
+          Compose
+        </button>
+        ${FOLDERS.map(folderRow).join('')}
+      </div>
+
+      <!-- main -->
+      <div style="flex:1; min-width:0; background:#ffffff; border-radius:16px 0 0 0; border:1px solid #f1f3f4; border-right:none; border-bottom:none; display:flex; flex-direction:column; overflow:hidden;">
+        <!-- toolbar -->
+        <div style="height:48px; flex:0 0 48px; display:flex; align-items:center; gap:4px; padding:0 16px;">
+          <div class="circle-btn hover-grey">${icon('M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z', 20)}</div>
+          ${toolIcons}
+          <div style="flex:1;"></div>
+          <span style="font-size:12px; color:#5f6368;">1–3 of 3</span>
+        </div>
+
+        <!-- thread scroll -->
+        <div style="flex:1; overflow-y:auto; padding:0 0 80px 0;">
+          <div style="max-width:920px; margin:0 auto; padding:12px 48px 0;">
+            <!-- subject row -->
+            <div style="display:flex; align-items:center; gap:10px; padding:8px 0 20px;">
+              <h1 style="font-size:22px; font-weight:400; margin:0; color:#202124;">Cadence Health — IC discussion</h1>
+              <span style="display:inline-flex; align-items:center; gap:6px; background:#ddf4e4; color:#137333; font-size:13px; padding:2px 8px; border-radius:4px;">Inbox<span style="cursor:pointer; color:#5f6368;">×</span></span>
+              <span style="display:inline-flex; align-items:center; gap:6px; background:#fde8e6; color:#c5221f; font-size:13px; padding:2px 8px; border-radius:4px;">Cadence — live deal<span style="cursor:pointer; color:#5f6368;">×</span></span>
+              <div style="flex:1;"></div>
+              <div class="circle-btn hover-grey" style="width:36px; height:36px;">${icon('M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z', 20)}</div>
+              <div class="circle-btn hover-grey" style="width:36px; height:36px;">${icon('M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z', 20)}</div>
+            </div>
+
+            <!-- messages -->
+            ${messagesHtml}
+
+            <!-- reply actions -->
+            <div style="display:flex; gap:12px; padding:24px 4px 0;">
+              <button class="hover-btn" style="display:flex; align-items:center; gap:8px; border:1px solid #dadce0; background:#fff; border-radius:18px; height:36px; padding:0 20px; cursor:pointer; font-family:inherit; font-size:14px; color:#3c4043;">
+                ${icon('M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z', 18)}
+                Reply
+              </button>
+              <button class="hover-btn" style="display:flex; align-items:center; gap:8px; border:1px solid #dadce0; background:#fff; border-radius:18px; height:36px; padding:0 20px; cursor:pointer; font-family:inherit; font-size:14px; color:#3c4043;">
+                ${icon('M14 9V5l7 7-7 7v-4.1C9 11.8 5.5 13.4 3 16.9c1-5 4-10 11-11z', 18)}
+                Forward
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  return `<div class="screen">${windowChrome('Mail — Cadence Health', inner)}</div>`;
+}
+
+/* ---------------- iMessage screen ---------------- */
+const IMSG = [
+  { s: 'me',   t: 'Hey Thorin — just joined the healthcare team. I’ve got Cadence prep with Peter in 20 min and a founder call right after. Anything I should walk in knowing?' },
+  { s: 'them', t: 'Welcome aboard. Two things to keep in your back pocket for the Peter sync:' },
+  { s: 'them', t: '1 — PSG has done six value-based care deals since 2015; the only write-off (CareLoop, 2019) failed on go-to-market, not clinically. Peter’s mental model is “clinician + strong commercial #2.” Cadence fits it — lead with that framing and it’ll land.' },
+  { s: 'them', t: '2 — In a 1:1 with Amanda last March, Peter wrote he’d “back Elena Marsh again in a heartbeat” off our 2016 Halcyon diligence. This never made it into a memo or the CRM — it wouldn’t be in your files even if you’d been on this team three years — but it means founder quality is already settled for him, so don’t relitigate it; spend the time on price.' },
+  { s: 'me',   t: 'Incredibly helpful. What about the founder call after?' },
+  { s: 'them', t: 'Two questions to ask Elena — both from threads no one ever thought to write down. This isn’t a ramp-up gap; tenure wouldn’t get you to them either:' },
+  { s: 'them', t: '• Mark’s Oct 2019 CareLoop post-mortem flagged that commercial hires slipped two quarters. Ask Elena for her GTM hiring plan and timeline — it’s the exact gap that sank the comparable deal.' },
+  { s: 'them', t: '• Our 2016 Halcyon notes flag payer-contract renewal risk in nephrology. Ask what share of Cadence’s ARR is up for renewal in the next 12 months.' },
+  { s: 'me',   t: 'This is exactly what I needed. Thank you.' },
+  { s: 'them', t: 'I’ll keep watching the threads and flag anything else before your afternoon.' }
+];
+
+function messagesScreen() {
+  const bubbles = IMSG.map(b => {
+    const me = b.s === 'me';
+    return `<div style="align-self:${me ? 'flex-end' : 'flex-start'}; max-width:74%; background:${me ? '#0a7cff' : '#e9e9eb'}; color:${me ? '#ffffff' : '#111111'}; padding:8px 13px; border-radius:19px; font-size:15px; line-height:1.4; text-wrap:pretty;">${b.t}</div>`;
+  }).join('');
+
+  const inner = `
+    <div style="height:100%; display:flex; flex-direction:column; background:#ffffff; font-family:-apple-system,'SF Pro Text','Helvetica Neue',Helvetica,Arial,sans-serif;">
+      <!-- contact header -->
+      <div style="flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:3px; padding:54px 0 10px; border-bottom:1px solid #d8d8dc; background:#f7f7f7cc;">
+        <div style="width:46px; height:46px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 1px rgba(0,0,0,0.1); display:flex; align-items:center; justify-content:center; overflow:hidden;">
+          <img src="${THORIN_LOGO}" alt="Thorin" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+        <div style="display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600; color:#111;">Thorin<svg width="14" height="14" viewBox="0 0 24 24" fill="#8e8e93"><path d="M7 10l5 5 5-5z"></path></svg></div>
+        <div style="font-size:11px; color:#8e8e93;">PSG · Firm Intelligence</div>
+      </div>
+      <!-- transcript -->
+      <div style="flex:1; overflow-y:auto; padding:16px 0 12px;">
+        <div style="display:flex; flex-direction:column; gap:6px; padding:0 14px;">
+          <div style="align-self:center; font-size:11px; color:#8e8e93; margin:2px 0 10px;"><span style="font-weight:600;">Today</span> 9:41 AM</div>
+          ${bubbles}
+          <div style="align-self:flex-end; font-size:11px; color:#8e8e93; margin-top:3px; padding-right:2px;">Delivered</div>
+        </div>
+      </div>
+      <!-- input -->
+      <div style="flex:0 0 auto; padding:8px 12px 32px; border-top:1px solid #e5e5ea; background:#fff;">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.6"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8M8 12h8"></path></svg>
+          <div style="flex:1; border:1px solid #d1d1d6; border-radius:18px; min-height:34px; display:flex; align-items:center; padding:0 13px; color:#8e8e93; font-size:15px;">iMessage</div>
+          <div style="width:30px; height:30px; border-radius:50%; background:#0a7cff; display:flex; align-items:center; justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 3l7 7h-4v9h-6v-9H5z"></path></svg></div>
+        </div>
+      </div>
+    </div>`;
+
+  const statusBar = `
+    <div class="ios-status">
+      <span class="time">9:41</span>
+      <span class="glyphs">
+        <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="7.5" width="3.2" height="4.5" rx="0.7" fill="#000"/><rect x="4.8" y="5" width="3.2" height="7" rx="0.7" fill="#000"/><rect x="9.6" y="2.5" width="3.2" height="9.5" rx="0.7" fill="#000"/><rect x="14.4" y="0" width="3.2" height="12" rx="0.7" fill="#000"/></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z" fill="#000"/><path d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z" fill="#000"/><circle cx="8.5" cy="10.5" r="1.5" fill="#000"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke="#000" stroke-opacity="0.35" fill="none"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#000"/><path d="M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z" fill="#000" fill-opacity="0.4"/></svg>
+      </span>
+    </div>`;
+
+  return `
+    <div class="screen">
+      <div class="ios">
+        <div class="ios-island"></div>
+        ${statusBar}
+        <div style="height:100%; display:flex; flex-direction:column;">
+          <div style="flex:1; overflow:auto;">${inner}</div>
+        </div>
+        <div class="ios-home"><div></div></div>
+      </div>
+    </div>`;
+}
+
+/* ---------------- Banker outreach screen ---------------- */
+const BANKER_PRIOR = [
+  { deal: 'Project Cedar',   year: '2020', outcome: 'PSG won — clean, well-run process; Daniel was constructive on exclusivity terms.' },
+  { deal: 'Project Vantage', year: '2022', outcome: 'PSG bid, lost to a strategic at ~14x. Harborline ran a broad, competitive auction.' },
+  { deal: 'Project Linden',  year: '2023', outcome: 'PSG passed at IOI — process was priced ahead of fundamentals.' }
+];
+const BANKER_NOTES = [
+  { who: 'Mark Hastings', when: 'Jun 2023', text: 'Runs tight, credible processes but sandbags timelines — an “early look” usually means the book is already circulating.' },
+  { who: 'Peter Wilde',   when: 'Feb 2022', text: 'Straight shooter on diligence access. Worth taking the call.' }
+];
+const BANKER_REL = [
+  { who: 'Sarah Nunez',  detail: 'Co-invested alongside Harborline twice; last spoke with Daniel in Q1.' },
+  { who: 'Peter Wilde',  detail: 'Knows Daniel from the Cedar process (2020).' }
+];
+
+function bankerScreen() {
+  const inner = `
+    <div style="height:60px; flex:0 0 60px; display:flex; align-items:center; padding:0 16px; gap:16px; border-bottom:1px solid #f1f3f4;">
+      <div style="display:flex; align-items:center; gap:8px; width:212px; flex:0 0 auto;">
+        <svg width="30" height="23" viewBox="0 0 52 40"><rect x="1" y="1" width="50" height="38" rx="6" fill="#fff" stroke="#e8eaed" stroke-width="2"></rect><path d="M4 6 L26 24 L48 6" fill="none" stroke="#d93025" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span style="font-size:20px; color:#5f6368;">Mail</span>
+      </div>
+      <div style="flex:1; max-width:680px;">
+        <div style="display:flex; align-items:center; gap:12px; background:#eaf1fb; border-radius:8px; height:44px; padding:0 16px;">
+          ${icon('M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1114 9.5 4.5 4.5 0 019.5 14z', 18)}
+          <span style="color:#5f6368; font-size:14px;">Search mail</span>
+        </div>
+      </div>
+      <div style="flex:1;"></div>
+      <div style="width:34px; height:34px; border-radius:50%; background:#673ab7; color:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:500;">P</div>
+    </div>
+    <div style="flex:1; display:flex; min-height:0;">
+      <div style="width:256px; flex:0 0 256px; padding:8px; display:flex; flex-direction:column; gap:4px;">
+        <button style="display:flex; align-items:center; gap:14px; background:#c2e7ff; border:none; border-radius:16px; height:52px; padding:0 22px 0 18px; margin:0 8px 12px 0; cursor:pointer; font-family:inherit; font-size:15px; color:#001d35; font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,0.08); width:fit-content;">
+          ${icon('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z', 22, 22, { fill: '#001d35' })}Compose
+        </button>
+        ${FOLDERS.map(folderRow).join('')}
+      </div>
+      <div style="flex:1; min-width:0; background:#fff; border-radius:16px 0 0 0; border:1px solid #f1f3f4; border-right:none; border-bottom:none; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="flex:1; overflow-y:auto; padding:0 0 60px 0;">
+          <div style="max-width:900px; margin:0 auto; padding:24px 48px 0;">
+            <div style="display:flex; align-items:center; gap:10px; padding:0 0 22px;">
+              <h1 style="font-size:22px; font-weight:400; margin:0; color:#202124;">Project Atlas — early look ahead of launch</h1>
+              <span style="background:#fef7e0; color:#a56300; font-size:13px; padding:2px 8px; border-radius:4px;">Sourcing</span>
+            </div>
+
+            <div style="display:flex; align-items:flex-start; gap:16px; padding-bottom:26px; border-bottom:1px solid #f1f3f4;">
+              <div style="width:40px; height:40px; flex:0 0 40px; border-radius:50%; background:#00897b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:500;">D</div>
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:baseline; gap:8px;">
+                  <span style="font-size:14px; font-weight:700; color:#202124;">Daniel Reyes</span>
+                  <span style="font-size:13px; color:#5f6368;">&lt;dreyes@harborlinepartners.com&gt;</span>
+                  <div style="flex:1;"></div>
+                  <span style="font-size:12px; color:#5f6368;">Jul 22, 8:05 AM</span>
+                </div>
+                <div style="font-size:12px; color:#5f6368; margin-top:2px;">to me</div>
+                <div style="margin-top:14px;">
+                  <p style="font-size:14px; line-height:1.6; color:#202124; margin:0 0 12px; text-wrap:pretty;">Hi — wanted to give you an early flag before the broader launch. We’re taking Project Atlas to market in February, and given your thesis in the space I think it’s squarely in your wheelhouse.</p>
+                  <p style="font-size:14px; line-height:1.6; color:#202124; margin:0 0 12px; text-wrap:pretty;">Happy to walk you or the team through the CIM ahead of the process if you’d like a head start. Let me know.</p>
+                  <p style="font-size:14px; line-height:1.6; color:#202124; margin:0; text-wrap:pretty;">Best,<br>Daniel</p>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:22px; border:1px solid #dadce0; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.06); overflow:hidden;">
+              <div style="display:flex; align-items:center; gap:8px; padding:10px 16px; border-bottom:1px solid #f1f3f4;">
+                <span style="font-size:12px; font-weight:600; color:#137333; background:#e6f4ea; padding:2px 8px; border-radius:4px;">Draft</span>
+                <span style="font-size:13px; color:#5f6368;">Reply to Daniel Reyes</span>
+              </div>
+              <div style="padding:14px 16px;">
+                <p style="font-size:14px; line-height:1.6; color:#202124; margin:0;">Daniel — appreciate the early flag, this is definitely in our wheelhouse. Before we dig into the CIM, a couple of process questions on timeline and access<span style="display:inline-block; width:1px; height:16px; background:#202124; margin-left:1px; vertical-align:-3px;"></span></p>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px; padding:10px 16px 14px;">
+                <button style="background:#0b57d0; color:#fff; border:none; border-radius:18px; height:36px; padding:0 24px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer;">Send</button>
+                ${icon('M20.5 5.5h-3.8l-1-1.5H9.3l-1 1.5H4.5v2h16v-2zM6 19a2 2 0 002 2h8a2 2 0 002-2V8H6v11z', 20)}
+              </div>
+            </div>
+
+            <div style="margin-top:22px; border:1px solid #e0e4ea; border-radius:12px; overflow:hidden; background:#f7f9fb;">
+              <div style="display:flex; align-items:center; gap:10px; padding:13px 18px; border-bottom:1px solid #e6eaf0;">
+                <div style="width:30px; height:30px; border-radius:50%; background:#111; display:flex; align-items:center; justify-content:center; overflow:hidden;"><img src="${THORIN_LOGO}" alt="Thorin" style="width:100%; height:100%; object-fit:cover;"></div>
+                <span style="font-size:14px; font-weight:700; color:#202124;">Thorin</span>
+                <div style="flex:1;"></div>
+                <span style="font-size:11px; color:#70757a; background:#eceff3; padding:3px 9px; border-radius:20px;">Context · visible only to you — not added to your reply</span>
+              </div>
+              <div style="padding:16px 18px 18px;">
+                <p style="font-size:13.5px; line-height:1.6; color:#3c4043; margin:0 0 18px; text-wrap:pretty;">Before you reply — here’s what’s already on file about Harborline and Daniel Reyes across past PSG processes.</p>
+
+                <div style="font-size:11px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; color:#8a9099; margin-bottom:9px;">Prior processes with Harborline</div>
+                <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:20px;">
+                  ${BANKER_PRIOR.map(d => `
+                    <div style="display:flex; gap:10px; font-size:13.5px; line-height:1.5; color:#3c4043;">
+                      <span style="flex:0 0 138px; font-weight:600; color:#202124;">${d.deal} <span style="font-weight:400; color:#80868b;">· ${d.year}</span></span>
+                      <span style="flex:1;">${d.outcome}</span>
+                    </div>`).join('')}
+                </div>
+
+                <div style="font-size:11px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; color:#8a9099; margin-bottom:9px;">Partner color on file</div>
+                <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
+                  ${BANKER_NOTES.map(n => `
+                    <div style="border-left:2px solid #cdd5df; padding-left:12px;">
+                      <p style="font-size:13.5px; line-height:1.5; color:#3c4043; margin:0 0 3px; font-style:italic;">“${n.text}”</p>
+                      <div style="font-size:12px; color:#80868b;">${n.who} · ${n.when}</div>
+                    </div>`).join('')}
+                </div>
+
+                <div style="font-size:11px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; color:#8a9099; margin-bottom:9px;">Who has history here</div>
+                <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:18px;">
+                  ${BANKER_REL.map(r => `
+                    <div style="display:flex; gap:10px; font-size:13.5px; line-height:1.5; color:#3c4043;">
+                      <span style="flex:0 0 138px; font-weight:600; color:#202124;">${r.who}</span>
+                      <span style="flex:1;">${r.detail}</span>
+                    </div>`).join('')}
+                </div>
+
+                <p style="font-size:13px; line-height:1.55; color:#70757a; margin:0; padding-top:14px; border-top:1px solid #e6eaf0; text-wrap:pretty;">This is what’s on file about Harborline and Daniel — how you use it, and who reaches out, is your call.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  return `<div class="screen">${windowChrome('Mail — Project Atlas', inner)}</div>`;
+}
+
+/* ---------------- App shell / router ---------------- */
+const state = { tab: 'email', open: { 0: true, 1: true, 2: true } };
+const TABS = [
+  { key: 'email',    label: 'Email thread' },
+  { key: 'messages', label: 'iMessage' },
+  { key: 'banker',   label: 'Banker outreach' }
+];
+
+function render() {
+  const tabbar = `<div class="tabbar">${TABS.map(t =>
+    `<div class="tab ${state.tab === t.key ? 'active' : ''}" data-tab="${t.key}">${t.label}</div>`
+  ).join('')}</div>`;
+
+  let screen = '';
+  if (state.tab === 'email') screen = emailScreen(state);
+  else if (state.tab === 'messages') screen = messagesScreen();
+  else if (state.tab === 'banker') screen = bankerScreen();
+
+  document.getElementById('app').innerHTML = tabbar + screen;
+}
+
+document.getElementById('app').addEventListener('click', (e) => {
+  const tabEl = e.target.closest('[data-tab]');
+  if (tabEl) { state.tab = tabEl.getAttribute('data-tab'); render(); return; }
+  const toggleEl = e.target.closest('[data-toggle]');
+  if (toggleEl) {
+    const i = +toggleEl.getAttribute('data-toggle');
+    state.open[i] = !state.open[i];
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
